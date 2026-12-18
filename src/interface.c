@@ -117,7 +117,7 @@ static void renderMenuScreen(Vector2 mousePos) {
     int centerX = UI_WINDOW_WIDTH / 2;
 
     drawCenteredText("CONNECT FOUR AI", centerX, 145, 52, COL_TEXT_PRIMARY);
-    drawCenteredText("Human (Red) vs. AI (Yellow) — MiniMax & Alpha-Beta Pruning",
+    drawCenteredText("Human (Red) vs. AI (Yellow) - MiniMax & Alpha-Beta Pruning",
                      centerX, 212, 20, COL_TEXT_SECONDARY);
 
     /* Decorative alternating preview discs */
@@ -200,14 +200,14 @@ static void renderTopRail(const UIContext *ui, const GameState *state) {
     /* Priority 2: Terminal Game Banner (Win / Loss / Draw) */
     if (state->status != GAME_PLAYING) {
         Color accent = COL_ACCENT_DRAW;
-        const char *bannerText = "DRAW! — Board is full. Click RESTART to play again";
+        const char *bannerText = "DRAW! - Board is full. Click RESTART to play again";
 
         if (state->status == GAME_HUMAN_WIN) {
             accent = COL_ACCENT_WIN;
-            bannerText = "YOU WIN! — Click RESTART to play again";
+            bannerText = "YOU WIN! - Click RESTART to play again";
         } else if (state->status == GAME_AI_WIN) {
             accent = COL_AI_YELLOW;
-            bannerText = "AI WINS! — Click RESTART to play again";
+            bannerText = "AI WINS! - Click RESTART to play again";
         }
 
         drawBorderedCard(railRect, 0.18f, COL_CARD_BG, accent);
@@ -382,7 +382,7 @@ static void renderGameScreen(const UIContext *ui,
 
     /* Top Header Strip (y = 20..82) */
     DrawText("CONNECT FOUR AI", UI_BOARD_X, 24, 32, COL_TEXT_PRIMARY);
-    DrawText("Human (Red) vs. AI (Yellow — Alpha-Beta Pruning)",
+    DrawText("Human (Red) vs. AI (Yellow - Alpha-Beta Pruning)",
              UI_BOARD_X, 60, 17, COL_TEXT_SECONDARY);
 
     Rectangle moveBadge = { (float)UI_SIDEBAR_X, 26.0f, (float)UI_SIDEBAR_WIDTH, 48.0f };

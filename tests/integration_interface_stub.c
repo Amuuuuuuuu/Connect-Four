@@ -1,8 +1,18 @@
 #include "interface.h"
 
-#include <assert.h>
 #include <stddef.h>
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
+
+#define CHECK(condition)                                      \
+    do {                                                      \
+        if (!(condition)) {                                   \
+            fprintf(stderr, "[FAIL] %s:%d: %s\n",              \
+                    __FILE__, __LINE__, #condition);           \
+            exit(EXIT_FAILURE);                               \
+        }                                                     \
+    } while (0)
 
 #define STUB_MAX_ACTIONS 64
 #define STUB_MAX_FRAMES  64
@@ -58,7 +68,7 @@ void stubSetInitFailure(bool fail) {
 }
 
 void stubPushAction(UIActionType type, int column) {
-    assert(gActionCount < STUB_MAX_ACTIONS);
+    CHECK(gActionCount < STUB_MAX_ACTIONS);
     gActionQueue[gActionCount].type = type;
     gActionQueue[gActionCount].column = column;
     gActionCount++;
@@ -85,7 +95,7 @@ int stubGetFrameCount(void) {
 }
 
 const StubFrameSnapshot *stubGetFrame(int index) {
-    assert(index >= 0 && index < gFrameCount);
+    CHECK(index >= 0 && index < gFrameCount);
     return &gFrames[index];
 }
 
@@ -137,7 +147,7 @@ void renderInterface(const UIContext *ui, const GameState *state, const AIStats 
         return;
     }
 
-    assert(gFrameCount < STUB_MAX_FRAMES);
+    CHECK(gFrameCount < STUB_MAX_FRAMES);
     StubFrameSnapshot *snap = &gFrames[gFrameCount++];
     snap->currentScreen = ui->currentScreen;
     snap->aiTurnPending = ui->aiTurnPending;

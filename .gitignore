@@ -1,8 +1,5 @@
-node_modules/
+# Build artifacts
 build/
-dist/
-coverage/
-.DS_Store
-*.log
-.env*
-!.env.example
+*.o
+*.exe
+*.dll
