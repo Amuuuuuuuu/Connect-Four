@@ -60,8 +60,10 @@ int evaluateBoard(const GameState *state);
 int chooseBestMove(const GameState *state, const AIConfig *config, AIStats *outStats);
 
 /*
- * Convenience entry point for gameplay: runs Alpha-Beta Pruning with
- * center-first move ordering at the requested maxDepth.
+ * AI-only gameplay entry point: runs Alpha-Beta Pruning with center-first
+ * move ordering at the requested maxDepth.
+ * Rejects NULL states, terminal states, and states where currentPlayer != AI,
+ * resetting outStats (if non-NULL) and returning -1 without modifying state.
  */
 int getBestAIMove(const GameState *state, int maxDepth, AIStats *outStats);
 

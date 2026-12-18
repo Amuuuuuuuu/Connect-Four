@@ -468,6 +468,18 @@ int chooseBestMove(const GameState *state, const AIConfig *config, AIStats *outS
 }
 
 int getBestAIMove(const GameState *state, int maxDepth, AIStats *outStats) {
+    if (outStats != NULL) {
+        resetAIStats(outStats);
+    }
+
+    if (state == NULL || state->status != GAME_PLAYING || state->currentPlayer != AI) {
+        return -1;
+    }
+
+    if (checkWin(state, AI) || checkWin(state, HUMAN) || isBoardFull(state)) {
+        return -1;
+    }
+
     AIConfig cfg = getDefaultAIConfig();
     cfg.maxDepth = maxDepth;
     return chooseBestMove(state, &cfg, outStats);

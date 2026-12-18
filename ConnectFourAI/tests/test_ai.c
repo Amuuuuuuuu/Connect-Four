@@ -264,7 +264,17 @@ static void testAIHandlesTerminalPositions(void) {
 
     GameState snapshot = state;
     AIStats stats;
+
+    /* getBestAIMove rejects terminal state and resets outStats sentinels */
     int col = getBestAIMove(&state, AI_DEFAULT_DEPTH, &stats);
+    assert(col == -1);
+    assert(stats.bestCol == -1);
+    assert(stats.bestScore == 0);
+    assert(stats.nodesExplored == 0);
+    assertGameStatesEqual(&state, &snapshot);
+
+    /* chooseBestMove evaluates terminal position and returns -1 */
+    col = chooseBestMove(&state, NULL, &stats);
     assert(col == -1);
     assert(stats.bestCol == -1);
     assert(stats.bestScore <= -AI_WIN_SCORE);
@@ -382,6 +392,107 @@ static void testHeuristicGravityAndDoubleThreatRecognition(void) {
     assert(stats.bestScore <= -AI_WIN_SCORE); /* Recognizes unavoidable loss within horizon */
 }
 
+/* 10. getBestAIMove() AI-turn-only guard vs generic chooseBestMove() behavior */
+static void testGetBestAIMoveTurnGuardAndGenericChooseBestMove(void) {
+    /* Helper sentinel check values */
+    AIStats dirtyStats;
+    dirtyStats.nodesExplored = 1234;
+    dirtyStats.prunedBranches = 56;
+    dirtyStats.searchDepth = 6;
+    dirtyStats.bestScore = 999;
+    dirtyStats.bestCol = 3;
+    dirtyStats.elapsedTimeMs = 12.5;
+
+    /* 10a. Reject NULL state and reset outStats consistently */
+    AIStats stats = dirtyStats;
+    assert(getBestAIMove(NULL, 4, &stats) == -1);
+    assert(stats.nodesExplored == 0);
+    assert(stats.prunedBranches == 0);
+    assert(stats.searchDepth == 0);
+    assert(stats.bestScore == 0);
+    assert(stats.bestCol == -1);
+    assert(stats.elapsedTimeMs == 0.0);
+
+    /* 10b. Reject active state when currentPlayer == HUMAN without modifying state */
+    GameState humanTurnState;
+    initGame(&humanTurnState); /* currentPlayer == HUMAN */
+    playMove(&humanTurnState, 3); /* H -> AI */
+    playMove(&humanTurnState, 3); /* A -> HUMAN */
+    assert(humanTurnState.currentPlayer == HUMAN);
+    GameState humanSnapshot = humanTurnState;
+
+    stats = dirtyStats;
+    assert(getBestAIMove(&humanTurnState, 4, &stats) == -1);
+    assertGameStatesEqual(&humanTurnState, &humanSnapshot);
+    assert(stats.nodesExplored == 0);
+    assert(stats.prunedBranches == 0);
+    assert(stats.searchDepth == 0);
+    assert(stats.bestScore == 0);
+    assert(stats.bestCol == -1);
+    assert(stats.elapsedTimeMs == 0.0);
+
+    /* 10c. Reject terminal state even if currentPlayer == AI */
+    GameState terminalState;
+    initGame(&terminalState);
+    playMove(&terminalState, 0); /* H */
+    playMove(&terminalState, 1); /* A */
+    playMove(&terminalState, 0); /* H */
+    playMove(&terminalState, 1); /* A */
+    playMove(&terminalState, 0); /* H */
+    playMove(&terminalState, 1); /* A */
+    playMove(&terminalState, 0); /* H wins */
+    terminalState.currentPlayer = AI; /* Force AI turn marker on terminal status */
+    GameState terminalSnapshot = terminalState;
+
+    stats = dirtyStats;
+    assert(getBestAIMove(&terminalState, 4, &stats) == -1);
+    assertGameStatesEqual(&terminalState, &terminalSnapshot);
+    assert(stats.bestCol == -1);
+    assert(stats.nodesExplored == 0);
+
+    /* 10d. Accept active AI turn via getBestAIMove() */
+    GameState aiTurnState;
+    initGame(&aiTurnState);
+    playMove(&aiTurnState, 3); /* H -> now AI's turn */
+    assert(aiTurnState.currentPlayer == AI);
+    GameState aiSnapshot = aiTurnState;
+
+    stats = dirtyStats;
+    int aiCol = getBestAIMove(&aiTurnState, 4, &stats);
+    assert(isValidMove(&aiTurnState, aiCol));
+    assert(stats.bestCol == aiCol);
+    assert(stats.nodesExplored > 0);
+    assert(stats.searchDepth == 4);
+    assertGameStatesEqual(&aiTurnState, &aiSnapshot);
+
+    /* 10e. Verify chooseBestMove() still supports both AI (MAX) and HUMAN (MIN) */
+    GameState humanWinSetup;
+    initGame(&humanWinSetup);
+    playMove(&humanWinSetup, 0); /* H -> (5,0) */
+    playMove(&humanWinSetup, 6); /* A -> (5,6) */
+    playMove(&humanWinSetup, 1); /* H -> (5,1) */
+    playMove(&humanWinSetup, 6); /* A -> (4,6) */
+    playMove(&humanWinSetup, 2); /* H -> (5,2) */
+    playMove(&humanWinSetup, 5); /* A -> (5,5): now HUMAN wins immediately at col 3 */
+    assert(humanWinSetup.currentPlayer == HUMAN);
+
+    /* getBestAIMove rejects HUMAN turn */
+    assert(getBestAIMove(&humanWinSetup, 4, &stats) == -1);
+    assert(stats.bestCol == -1);
+
+    /* Generic chooseBestMove finds HUMAN's winning move as MIN player */
+    AIConfig cfg = getDefaultAIConfig();
+    cfg.maxDepth = 4;
+    int minCol = chooseBestMove(&humanWinSetup, &cfg, &stats);
+    assert(minCol == 3);
+    assert(stats.bestScore == -AI_WIN_SCORE - 3);
+
+    /* Generic chooseBestMove also finds AI's best move as MAX player */
+    int maxCol = chooseBestMove(&aiTurnState, &cfg, &stats);
+    assert(maxCol == aiCol);
+    assert(stats.bestCol == maxCol);
+}
+
 /* Empirical benchmark comparison at depth 5 & 6 (Alpha-Beta sequential vs center-first) */
 static void runDepthBenchmarks(void) {
     const int midMoves[] = {3, 3, 2, 4, 2, 3, 4};
@@ -424,6 +535,7 @@ int main(void) {
     RUN_TEST(testMiniMaxVsAlphaBetaEquivalence);
     RUN_TEST(testSearchPreservesGameStateAndNestedUndo);
     RUN_TEST(testHeuristicGravityAndDoubleThreatRecognition);
+    RUN_TEST(testGetBestAIMoveTurnGuardAndGenericChooseBestMove);
 
     runDepthBenchmarks();
 
