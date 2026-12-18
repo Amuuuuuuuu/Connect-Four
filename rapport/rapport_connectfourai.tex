@@ -113,6 +113,7 @@
 % ==================================================================
 % PAGE DE GARDE
 % ==================================================================
+\hypersetup{pageanchor=false}
 \begin{titlepage}
   \centering
   \vspace*{1cm}
@@ -136,6 +137,7 @@
   \vfill
   {\large Décembre 2026}
 \end{titlepage}
+\hypersetup{pageanchor=true}
 
 \pagenumbering{roman}
 \chapter*{Résumé}
@@ -569,7 +571,7 @@ La prise en compte de la gravité est essentielle. Une case vide située au-dess
 \begin{table}[H]
 \centering
 \caption{Exemples de pondérations de la fonction heuristique}
-\begin{tabularx}{\textwidth}{>{\bfseries}l>{\centering\arraybackslash}p{2.3cm}X}
+\begin{tabularx}{\textwidth}{>{\bfseries}l>{\centering\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X}
 \toprule
 Configuration & Score & Interprétation \\
 \midrule
@@ -841,7 +843,7 @@ Les scénarios contrôlés comprennent notamment :
 Support de cours, \textit{Chapitre 3 : Résolution des problèmes}, module de résolution des problèmes. Sections consacrées aux stratégies de recherche, aux jeux, à l'arbre de jeu et à l'algorithme MiniMax, notamment les pages 7 et 28--36.
 
 \bibitem{repo}
-Projet ConnectFourAI, dépôt GitHub : \url{https://github.com/Amuuuuuuuu/Connect-Four}. Fichiers consultés : \path{src/game.c}, \path{src/ai.c}, \path{src/interface.c}, \path{src/main.c}, les fichiers d'en-tête, les tests et le \codefile{Makefile}. Consulté le 18 décembre 2026.
+Projet ConnectFourAI, dépôt GitHub : \url{https://github.com/Amuuuuuuuu/Connect-Four}. Les principaux fichiers consultés sont \path{src/game.c}, \path{src/ai.c}, \path{src/interface.c} et \path{src/main.c}, ainsi que les fichiers d'en-tête, les tests et le \codefile{Makefile}. Consulté le 18 décembre 2026.
 
 \bibitem{raylib}
 Raylib, bibliothèque C pour la programmation graphique : \url{https://www.raylib.com/}.
