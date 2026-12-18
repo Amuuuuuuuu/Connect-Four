@@ -8,6 +8,12 @@ on:
     paths:
       - "rapport/**"
       - ".github/workflows/build-report.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "rapport/**"
+      - ".github/workflows/build-report.yml"
 
 permissions:
   contents: read
