@@ -1,0 +1,41 @@
+name: Build LaTeX project report
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - "report/**"
+    paths:
+      - "rapport/**"
+      - ".github/workflows/build-report.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "rapport/**"
+      - ".github/workflows/build-report.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile report
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: rapport_connectfourai.tex
+          working_directory: rapport
+          args: -pdf -file-line-error -halt-on-error -interaction=nonstopmode
+
+      - name: Upload compiled PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: ConnectFourAI-report
+          path: rapport/rapport_connectfourai.pdf
+          if-no-files-found: error
+          retention-days: 30

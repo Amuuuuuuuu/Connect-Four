@@ -1,0 +1,855 @@
+\documentclass[12pt,a4paper,oneside]{report}
+
+% ------------------------------------------------------------------
+% Encodage, langue et typographie
+% ------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{geometry}
+\geometry{left=2.7cm,right=2.5cm,top=2.5cm,bottom=2.5cm}\emergencystretch=1em
+\usepackage{setspace}
+\onehalfspacing
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{amsmath,amssymb}
+\usepackage{listings}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{hyperref}
+\usepackage{url}
+\usepackage{caption}
+
+% ------------------------------------------------------------------
+% Présentation
+% ------------------------------------------------------------------
+\definecolor{navy}{HTML}{14213D}
+\definecolor{blue}{HTML}{2457A6}
+\definecolor{lightblue}{HTML}{EAF1FB}
+\definecolor{codebg}{HTML}{F4F6F8}
+\definecolor{codegreen}{HTML}{287A45}
+\definecolor{codegray}{HTML}{667085}
+\definecolor{codered}{HTML}{A12622}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=navy,
+  urlcolor=blue,
+  citecolor=blue,
+  pdftitle={ConnectFourAI - Rapport de projet},
+  pdfauthor={Seif Echi, Jamel Tounsi, Mohamed Elarbi Sliti}
+}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small ConnectFourAI}
+\fancyhead[R]{\small Rapport de projet}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{15pt}
+
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\color{navy}}
+  {\filleft\Large Chapitre \thechapter}
+  {1ex}
+  {\titlerule\vspace{1ex}\LARGE}
+  [\vspace{1ex}\titlerule]
+\titleformat{\section}{\Large\bfseries\color{navy}}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\large\bfseries\color{blue}}{\thesubsection}{0.8em}{}
+
+\lstdefinestyle{cstyle}{
+  language=C,
+  backgroundcolor=\color{codebg},
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{codegreen},
+  stringstyle=\color{codered},
+  numbers=left,
+  numberstyle=\tiny\color{codegray},
+  stepnumber=1,
+  numbersep=8pt,
+  showstringspaces=false,
+  breaklines=true,
+  frame=single,
+  rulecolor=\color{black!15},
+  tabsize=4,
+  captionpos=b
+}
+\lstset{style=cstyle}
+
+% Capture réelle si le fichier existe ; sinon emplacement clairement identifié.
+\newcommand{\capture}[3]{%
+\begin{figure}[H]
+  \centering
+  \IfFileExists{figures/#1}{%
+    \includegraphics[width=0.92\textwidth,height=0.55\textheight,keepaspectratio]{figures/#1}%
+  }{%
+    \fcolorbox{blue!45}{lightblue}{%
+      \parbox[c][4.0cm][c]{0.86\textwidth}{\centering
+        \textbf{Capture à insérer}\\[0.5em]
+        \codefile{figures/#1}\\[0.5em]
+        \small #3
+      }%
+    }%
+  }%
+  \caption{#2}
+\end{figure}
+}
+
+\newcommand{\codefile}[1]{\texttt{\small\detokenize{#1}}}
+\newcommand{\important}[1]{\textbf{\color{navy}#1}}
+
+\begin{document}
+
+% ==================================================================
+% PAGE DE GARDE
+% ==================================================================
+\hypersetup{pageanchor=false}
+\begin{titlepage}
+  \centering
+  \vspace*{1cm}
+  {\Large \textbf{Institut des Hautes Études Commerciales de Carthage}}\\[0.3cm]
+  {\large Projet universitaire -- Intelligence artificielle}\\[2.0cm]
+
+  {\color{blue}\rule{0.9\textwidth}{1.2pt}}\\[0.7cm]
+  {\Huge\bfseries\color{navy} ConnectFourAI}\\[0.5cm]
+  {\LARGE Conception et développement d'un jeu Connect Four avec une intelligence artificielle basée sur MiniMax et Alpha-Beta Pruning}\\[0.7cm]
+  {\color{blue}\rule{0.9\textwidth}{1.2pt}}\\[2.0cm]
+
+  \begin{tabular}{>{\bfseries}rl}
+    Étudiants : & Seif Echi \\
+                 & Jamel Tounsi \\
+                 & Mohamed Elarbi Sliti \\
+    Encadrante : & Mme Imen Ben Mansour \\
+    Matière : & Fondements de l'IA \\
+    Année universitaire : & 2026--2027 \\
+  \end{tabular}
+
+  \vfill
+  {\large Décembre 2026}
+\end{titlepage}
+\hypersetup{pageanchor=true}
+
+\pagenumbering{roman}
+\chapter*{Résumé}
+Ce projet consiste à concevoir et développer une application du jeu Connect Four dans laquelle un joueur humain affronte un agent d'intelligence artificielle. L'application est développée en langage C11 et utilise la bibliothèque Raylib pour son interface graphique. Le moteur de jeu gère le plateau, la gravité des jetons, la validation des coups ainsi que la détection des victoires et des matchs nuls.
+
+L'agent artificiel repose sur l'algorithme MiniMax et son optimisation par Alpha-Beta Pruning. La recherche est limitée à une profondeur configurable et s'appuie sur une fonction heuristique qui évalue les alignements possibles en tenant compte de la gravité du plateau. Le projet comprend également un système de tests unitaires, des tests d'intégration sans interface graphique et une validation de l'application Raylib.
+
+\noindent\textbf{Mots-clés :} intelligence artificielle, Connect Four, recherche adversarielle, arbre de jeu, MiniMax, Alpha-Beta Pruning, heuristique, C11, Raylib.
+
+\chapter*{Abstract}
+This project presents the design and implementation of a Connect Four application in which a human player competes against an artificial intelligence agent. The application is developed in C11, with Raylib used for the graphical interface. The game engine handles the board, gravity-based piece placement, move validation, and win/draw detection.
+
+The AI agent is based on MiniMax, optimized through Alpha-Beta Pruning. Its search is depth-limited and uses a heuristic evaluation function that considers possible alignments and gravity accessibility. The project also includes unit tests, headless integration tests, and graphical application validation.
+
+\noindent\textbf{Keywords:} artificial intelligence, Connect Four, adversarial search, game tree, MiniMax, Alpha-Beta Pruning, heuristic evaluation, C11, Raylib.
+
+\tableofcontents
+\listoftables
+\listoffigures
+\clearpage
+\pagenumbering{arabic}
+
+% ==================================================================
+% INTRODUCTION
+% ==================================================================
+\chapter*{Introduction générale}
+\addcontentsline{toc}{chapter}{Introduction générale}
+
+L'intelligence artificielle permet à un système informatique de sélectionner des actions en fonction d'un objectif et des conséquences possibles de ses décisions. Les jeux à deux joueurs constituent un cadre adapté à l'étude de ces mécanismes : chaque joueur choisit une action, observe la réponse de son adversaire et adapte sa stratégie.
+
+Dans le cadre de ce projet, nous avons conçu \important{ConnectFourAI}, une application permettant à un joueur humain d'affronter une intelligence artificielle au jeu Connect Four. Le programme est écrit en langage \textbf{C11}. La bibliothèque \textbf{Raylib} est utilisée pour afficher le plateau et gérer les interactions avec l'utilisateur.
+
+Le choix de Connect Four est motivé par les propriétés du jeu. Il s'agit d'un jeu déterministe, à deux joueurs, à somme nulle et à information complète. Les deux joueurs observent le même plateau et connaissent donc l'ensemble des informations nécessaires pour prendre une décision. Le résultat d'un coup dépend uniquement de l'état du plateau et de la colonne choisie. Ces caractéristiques permettent de représenter les décisions sous la forme d'un arbre de jeu et d'appliquer une méthode de recherche adversarielle.
+
+L'agent artificiel utilise principalement les techniques suivantes :
+\begin{itemize}[leftmargin=1.2cm]
+  \item \textbf{MiniMax}, pour choisir un coup en anticipant les réponses possibles de l'adversaire ;
+  \item \textbf{Alpha-Beta Pruning}, pour éliminer certaines branches de l'arbre qui ne peuvent pas améliorer la décision finale ;
+  \item \textbf{Depth-Limited Search}, pour limiter le nombre de coups anticipés ;
+  \item \textbf{Heuristic Evaluation}, pour estimer les positions non terminales lorsque la limite de profondeur est atteinte.
+\end{itemize}
+
+Le travail ne se limite pas à l'algorithme. Il comprend également un moteur de jeu indépendant de l'interface graphique, une architecture modulaire, un mécanisme de simulation et d'annulation des coups, une interface utilisateur et plusieurs niveaux de tests. La consigne du projet demande notamment une réalisation en C, accompagnée de captures du code et des interfaces graphiques ainsi que d'une explication des différentes parties. Le présent rapport suit cette orientation : les notions théoriques sont reliées à leur utilisation dans le programme.
+
+\section*{Objectifs}
+\addcontentsline{toc}{section}{Objectifs}
+Les objectifs principaux sont les suivants :
+\begin{enumerate}[leftmargin=1.2cm]
+  \item modéliser Connect Four comme un problème de recherche adversarielle ;
+  \item implémenter MiniMax en distinguant les rôles MAX et MIN ;
+  \item intégrer Alpha-Beta Pruning et observer son effet sur l'exploration ;
+  \item concevoir une fonction heuristique adaptée aux alignements et à la gravité ;
+  \item développer une interface graphique permettant de jouer contre l'agent ;
+  \item vérifier les règles, les décisions tactiques et le comportement de l'application à travers des tests ;
+  \item comparer les performances de MiniMax et d'Alpha-Beta à partir de mesures réelles.
+\end{enumerate}
+
+\section*{Organisation du rapport}
+\addcontentsline{toc}{section}{Organisation du rapport}
+Le premier chapitre présente le jeu et les exigences du projet. Le deuxième chapitre formalise le problème et établit le lien avec les notions du cours. Le troisième chapitre décrit l'architecture logicielle et le moteur du jeu. Le quatrième chapitre explique l'algorithme d'intelligence artificielle et sa fonction heuristique. Le cinquième chapitre présente l'interface Raylib. Enfin, le sixième chapitre expose les tests, les résultats expérimentaux et les limites de validation.
+
+% ==================================================================
+% CHAPITRE 1
+% ==================================================================
+\chapter{Présentation du jeu et cahier des charges}
+
+\section{Présentation de Connect Four}
+Connect Four est un jeu de stratégie opposant deux joueurs qui placent alternativement des jetons dans un plateau vertical composé de six lignes et de sept colonnes. Un jeton tombe toujours vers la position libre la plus basse de la colonne sélectionnée. Cette contrainte représente la gravité du jeu.
+
+Dans notre application, le joueur humain utilise les jetons rouges tandis que l'agent artificiel utilise les jetons jaunes. Le joueur humain commence la partie. À chaque tour, le joueur actif sélectionne une colonne non complète.
+
+\begin{table}[H]
+\centering
+\caption{Caractéristiques générales du jeu}
+\begin{tabularx}{\textwidth}{>{\bfseries}lX}
+\toprule
+Élément & Description \\
+\midrule
+Dimensions & 6 lignes et 7 colonnes, soit 42 cases. \\
+Joueur humain & Jetons rouges, identifiant \codefile{HUMAN}. \\
+Agent artificiel & Jetons jaunes, identifiant \codefile{AI}. \\
+Case vide & Valeur \codefile{EMPTY}. \\
+Début de partie & Le joueur humain joue en premier. \\
+Règle de placement & Le jeton occupe la case libre la plus basse de la colonne. \\
+Condition de victoire & Quatre jetons consécutifs du même joueur. \\
+Match nul & Les 42 cases sont occupées sans alignement gagnant. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Règles et conditions de fin}
+Une victoire est obtenue lorsqu'un joueur forme un alignement de quatre jetons dans l'une des quatre directions suivantes :
+\begin{itemize}[leftmargin=1.2cm]
+  \item horizontale ;
+  \item verticale ;
+  \item diagonale ascendante ;
+  \item diagonale descendante.
+\end{itemize}
+
+La partie se termine dès qu'une victoire est détectée. Si aucune victoire n'est obtenue et que toutes les cases sont occupées, le résultat est un match nul. Après la fin de la partie, aucun nouveau coup ne doit être accepté.
+
+\section{Exigences fonctionnelles}
+Les exigences ci-dessous traduisent les fonctionnalités nécessaires au fonctionnement du jeu et à l'utilisation de l'agent artificiel.
+
+\begin{longtable}{>{\bfseries}p{1.5cm}p{3.0cm}p{9.0cm}}
+\caption{Exigences fonctionnelles du projet}\label{tab:requirements}\\
+\toprule
+ID & Domaine & Exigence \\
+\midrule
+\endfirsthead
+\toprule
+ID & Domaine & Exigence \\
+\midrule
+\endhead
+FR-01 & Plateau & Représenter un plateau de 6 lignes et 7 colonnes avec trois états de case : vide, humain et IA. \\
+FR-02 & Gravité & Placer chaque jeton dans la case libre la plus basse de la colonne choisie. \\
+FR-03 & Validation & Refuser les colonnes hors limites, les colonnes complètes et les coups après la fin de la partie. \\
+FR-04 & Victoire & Détecter les alignements de quatre jetons horizontalement, verticalement et dans les deux diagonales. \\
+FR-05 & Match nul & Détecter l'occupation complète du plateau sans vainqueur. \\
+FR-06 & Alternance & Alterner les tours entre le joueur humain et l'agent artificiel. \\
+FR-07 & Intelligence artificielle & Sélectionner un coup en utilisant MiniMax et Alpha-Beta Pruning avec une profondeur limitée. \\
+FR-08 & Évaluation & Évaluer les positions non terminales avec une fonction heuristique. \\
+FR-09 & Interface & Afficher le plateau, les joueurs, le statut de la partie et les commandes principales. \\
+FR-10 & Contrôle & Permettre de commencer une partie, de la recommencer et de revenir au menu principal. \\
+\bottomrule
+\end{longtable}
+
+\section{Exigences non fonctionnelles}
+\begin{itemize}[leftmargin=1.2cm]
+  \item \textbf{Langage :} utiliser le langage C avec les fonctionnalités du standard C11.
+  \item \textbf{Modularité :} séparer le moteur du jeu, l'intelligence artificielle, l'interface et les fonctions utilitaires.
+  \item \textbf{Indépendance :} permettre de compiler et de tester le moteur du jeu et l'IA sans dépendre de Raylib.
+  \item \textbf{Fiabilité :} valider les coups avant toute modification de l'état et restaurer correctement l'état après une simulation.
+  \item \textbf{Lisibilité :} fournir des captures du code et des interfaces, accompagnées d'explications dans le rapport.
+\end{itemize}
+
+\section{Périmètre et choix retenus}
+Le projet se concentre sur une partie locale opposant un humain à un seul agent artificiel. L'agent est codé manuellement en C : aucune bibliothèque externe d'intelligence artificielle ni aucun moteur de jeu préexistant n'est utilisé. Raylib intervient uniquement dans la couche graphique.
+
+Les algorithmes BFS, DFS et A* apparaissent également dans le chapitre du cours consacré à la recherche. Ils ne sont cependant pas employés dans notre application : ils répondent principalement à des problèmes de parcours ou de recherche de chemin, alors que Connect Four exige de choisir une action en anticipant les réponses d'un adversaire. La recherche adversarielle et MiniMax correspondent donc mieux à la nature du problème.
+
+% ==================================================================
+% CHAPITRE 2
+% ==================================================================
+\chapter{Modélisation du problème et notions théoriques}
+
+\section{Lien avec le cours}
+Le support \textit{Chapitre 3 : Résolution des problèmes} présente les stratégies de recherche, le développement des états successeurs et l'organisation des alternatives (pp. 2--5). Il distingue notamment la recherche simple, la recherche d'optimisation et la recherche adversarielle. Le support cite MiniMax et l'élagage Alpha-Beta parmi les méthodes associées aux jeux (p. 7). Les pages 28 à 36 développent plus particulièrement l'algorithme de jeu, l'arbre de décision, les rôles MAX et MIN, l'évaluation des feuilles et la remontée des valeurs.
+
+Ces notions sont directement mobilisées dans ConnectFourAI. Une position du plateau représente un état ; les colonnes jouables représentent les actions possibles ; l'application d'un coup génère un nouvel état. Comme l'adversaire intervient entre les décisions de l'IA, l'évaluation d'un coup doit tenir compte de ses réponses possibles.
+
+\section{Formalisation de l'état}
+L'état du jeu est représenté par la structure \codefile{GameState}, déclarée dans \codefile{include/game.h}. Elle contient :
+\begin{itemize}[leftmargin=1.2cm]
+  \item \codefile{board[ROWS][COLS]} : la grille de jeu ;
+  \item \codefile{currentPlayer} : le joueur qui doit jouer ;
+  \item \codefile{moveCount} : le nombre de coups effectués ;
+  \item \codefile{status} : l'état de la partie (en cours, victoire humaine, victoire IA ou match nul) ;
+  \item \codefile{lastRow} et \codefile{lastCol} : les coordonnées du dernier jeton placé.
+\end{itemize}
+
+Les lignes sont indexées de 0 à 5, de haut en bas, et les colonnes de 0 à 6, de gauche à droite. La valeur de la case est \codefile{EMPTY}, \codefile{HUMAN} ou \codefile{AI}.
+
+\section{Actions possibles et états successeurs}
+À partir d'un état non terminal, une action consiste à sélectionner une colonne qui n'est pas complète. La fonction \codefile{getValidMoves()} fournit les colonnes encore accessibles. La fonction \codefile{getAvailableRow()} détermine la ligne où le jeton doit tomber.
+
+L'application de l'action est réalisée par \codefile{makeMove()}. Elle valide d'abord les préconditions, place le jeton, met à jour le nombre de coups et les coordonnées du dernier mouvement, puis vérifie une éventuelle victoire ou un match nul. Si la partie continue, le joueur actif est changé.
+
+\section{Nature adversarielle du jeu}
+Connect Four est un jeu à information complète : les deux joueurs observent le même plateau. Il est déterministe : une action valide produit toujours le même état successeur. Il est à somme nulle dans le sens où un avantage pour un joueur correspond à un désavantage pour l'autre.
+
+L'agent ne peut donc pas choisir un coup en évaluant uniquement son effet immédiat. Il doit considérer les réponses possibles de l'adversaire. C'est le principe de la recherche adversarielle présenté dans le cours.
+
+\section{Arbre de jeu}
+L'arbre de jeu représente les suites de coups possibles à partir d'une position donnée :
+\begin{itemize}[leftmargin=1.2cm]
+  \item la racine correspond à l'état actuel du plateau ;
+  \item chaque arc représente un coup légal ;
+  \item chaque nœud représente un état obtenu après une suite de coups ;
+  \item les feuilles correspondent à une position terminale ou à la limite de profondeur de recherche.
+\end{itemize}
+
+À chaque niveau, les rôles alternent. Dans notre implémentation, l'IA est MAX et le joueur humain est MIN. MAX cherche à maximiser le score du point de vue de l'IA. MIN cherche à minimiser ce même score, ce qui revient à choisir la réponse la plus défavorable à l'IA.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  level distance=1.45cm,
+  sibling distance=3.5cm,
+  every node/.style={draw,rounded corners,align=center,fill=lightblue,minimum width=2.0cm,minimum height=0.75cm},
+  edge from parent/.style={draw,-{Stealth[length=2mm]}}
+]
+\node {Racine : MAX\\IA}
+  child {node {MIN\\Humain}
+    child {node {MAX\\IA}}
+    child {node {MAX\\IA}}
+  }
+  child {node {MIN\\Humain}
+    child {node {MAX\\IA}}
+    child {node {MAX\\IA}}
+  };
+\end{tikzpicture}
+\caption{Schéma simplifié de l'alternance MAX/MIN dans un arbre de jeu.}
+\end{figure}
+
+Le schéma est volontairement simplifié : dans une position réelle, chaque nœud peut avoir jusqu'à sept successeurs, un par colonne jouable. Le nombre de successeurs diminue lorsque des colonnes se remplissent ou que la partie approche de sa fin.
+
+\section{Fonction d'utilité et évaluation des feuilles}
+Le cours illustre l'évaluation des positions terminales par trois valeurs : positive pour une victoire de MAX, négative pour une victoire de MIN et nulle pour un match nul. Notre programme conserve ce principe, mais utilise des valeurs numériques plus grandes afin de séparer clairement les résultats terminaux des scores heuristiques.
+
+Soit $d$ la profondeur restante au moment où le résultat terminal est détecté. L'implémentation utilise :
+\[
+U(s,d)=
+\begin{cases}
++100000+d & \text{si l'IA gagne,}\\
+-100000-d & \text{si le joueur humain gagne,}\\
+0 & \text{si la partie est nulle.}
+\end{cases}
+\]
+
+Le terme lié à la profondeur favorise les victoires rapides pour l'IA. Dans le cas d'une défaite inévitable, il favorise le retardement de cette défaite. Cette convention est appliquée dans \codefile{evaluateTerminalState()}.
+
+\section{Recherche à profondeur limitée}
+Une exploration exhaustive jusqu'à la fin de toutes les parties possibles serait trop coûteuse. Le programme limite donc le nombre de coups simulés à l'avance. La profondeur est exprimée en \textit{plies} : un ply correspond à l'action d'un seul joueur, et non à un aller-retour complet humain--IA.
+
+La profondeur par défaut est de 6 plies, ce qui correspond à trois décisions de chaque joueur lorsque la recherche commence au tour de l'IA. La configuration accepte une profondeur maximale paramétrable, bornée dans le code à 10. Lorsque la recherche atteint la profondeur zéro sur une position non terminale, l'algorithme arrête de développer les successeurs et appelle la fonction heuristique.
+
+L'ordre des vérifications est important : le programme teste d'abord si l'état est terminal, puis vérifie la limite de profondeur. Ainsi, une victoire obtenue exactement sur le dernier ply exploré reçoit bien son score de victoire et non une approximation heuristique.
+
+% ==================================================================
+% CHAPITRE 3
+% ==================================================================
+\chapter{Architecture logicielle et moteur du jeu}
+
+\section{Architecture générale}
+Le projet est organisé en modules dont les responsabilités sont séparées. Cette organisation permet de tester le moteur et l'algorithme indépendamment de l'interface graphique.
+
+\begin{figure}[H]
+\centering
+\resizebox{0.90\textwidth}{!}{%
+\begin{tikzpicture}[
+  box/.style={draw,rounded corners,fill=lightblue,minimum width=3.1cm,minimum height=0.9cm,align=center},
+  ext/.style={draw,rounded corners,fill=gray!10,minimum width=2.7cm,minimum height=0.8cm,align=center},
+  arr/.style={-{Stealth[length=2mm]},thick},
+  node distance=1.2cm and 1.1cm
+]
+\node[box] (main) {\codefile{main.c}\\Orchestration};
+\node[box,below left=of main] (game) {\codefile{game.c}\\Règles et plateau};
+\node[box,below=of main] (ai) {\codefile{ai.c}\\MiniMax et Alpha-Beta};
+\node[box,below right=of main] (ui) {\codefile{interface.c}\\Interface Raylib};
+\node[box,below=of ai] (utils) {\codefile{utils.c}\\Temps et utilitaires};
+\node[ext,right=1.6cm of ui] (raylib) {Bibliothèque Raylib};
+\draw[arr] (main) -- (game);
+\draw[arr] (main) -- (ai);
+\draw[arr] (main) -- (ui);
+\draw[arr] (ai) -- (game);
+\draw[arr] (ai) -- (utils);
+\draw[arr] (ui) -- (raylib);
+\end{tikzpicture}%
+}%
+\caption{Organisation logique des principaux modules.}
+\end{figure}
+
+\begin{table}[H]
+\centering
+\caption{Responsabilités des modules}
+\begin{tabularx}{\textwidth}{>{\bfseries}lX}
+\toprule
+Module & Responsabilité \\
+\midrule
+\codefile{game.h / game.c} & Définition de \codefile{GameState}, validation des coups, gravité, détection des fins de partie, simulation et annulation des coups. \\
+\codefile{ai.h / ai.c} & Configuration de l'IA, MiniMax, Alpha-Beta, heuristique, choix du coup et statistiques de recherche. \\
+\codefile{interface.h / interface.c} & Fenêtre Raylib, écrans, affichage du plateau, gestion des entrées souris et affichage des statistiques. \\
+\codefile{utils.h / utils.c} & Mesure du temps et fonctions utilitaires sur les entiers. \\
+\codefile{main.c} & Initialisation, coordination des événements, exécution du tour de l'IA et fermeture de l'application. \\
+\codefile{tests/} & Tests unitaires du moteur et de l'IA, ainsi que tests d'intégration sans interface graphique. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{Moteur du jeu}
+Le moteur du jeu est indépendant de Raylib. Il peut être compilé et testé sans créer de fenêtre graphique. Les principales fonctions sont :
+\begin{itemize}[leftmargin=1.2cm]
+  \item \codefile{initGame()} et \codefile{resetGame()} initialisent ou réinitialisent l'état ;
+  \item \codefile{isValidColumn()} vérifie les limites d'une colonne ;
+  \item \codefile{isValidMove()} vérifie qu'un coup est autorisé ;
+  \item \codefile{getAvailableRow()} applique la contrainte de gravité ;
+  \item \codefile{makeMove()} applique un coup et met à jour l'état ;
+  \item \codefile{checkWin()} vérifie les quatre directions ;
+  \item \codefile{isBoardFull()} détecte le remplissage complet du plateau ;
+  \item \codefile{getValidMoves()} énumère les colonnes jouables.
+\end{itemize}
+
+La validation est réalisée avant toute modification. Une colonne hors limites, une colonne complète, un joueur invalide ou une partie déjà terminée entraîne le refus du coup. Le moteur met ensuite à jour le statut de la partie en vérifiant d'abord la victoire, puis le match nul.
+
+\section{Simulation et annulation des coups}
+MiniMax doit explorer plusieurs suites de coups à partir d'un même état. Pour éviter de reconstruire le plateau à chaque branche, l'algorithme applique un coup, explore récursivement le successeur, puis annule ce coup.
+
+La structure \codefile{UndoInfo} conserve les informations nécessaires à la restauration : coordonnées du jeton placé, joueur précédent, nombre de coups avant l'action, statut précédent et coordonnées du dernier coup précédent. La fonction \codefile{undoMove()} impose un ordre strict LIFO : le dernier coup appliqué doit être le premier annulé. Elle vérifie également la cohérence du compteur de coups, la présence du bon jeton et l'invariant de gravité.
+
+Ce mécanisme garantit que l'état transmis à l'algorithme appelant peut être restauré après chaque branche. De plus, \codefile{chooseBestMove()} travaille sur une copie locale de \codefile{GameState}, ce qui protège l'état réel de la partie pendant la recherche.
+
+\section{Mesure du temps et fonctions utilitaires}
+Le module utilitaire expose notamment \codefile{getCurrentTimeMs()} et \codefile{getElapsedTimeMs()}. L'implémentation utilise \codefile{timespec_get(..., TIME_UTC)} du standard C11. Cette horloge correspond à une mesure de temps civil et n'est pas monotone : elle peut théoriquement être ajustée par le système. La fonction d'intervalle protège le résultat en ramenant à zéro une durée négative.
+
+Ce choix fournit une mesure simple et portable pour afficher le temps de recherche. Pour des benchmarks scientifiques très fins, une horloge monotone serait préférable lorsque la plateforme en fournit une.
+
+\section{Compilation}
+Le \codefile{Makefile} utilise GCC et les options strictes suivantes :
+\begin{lstlisting}[caption={Options de compilation C11}]
+-std=c11 -Wall -Wextra -Werror
+\end{lstlisting}
+
+Les commandes principales sont :
+\begin{lstlisting}[caption={Commandes de compilation et de test}]
+make clean
+make test
+make app
+\end{lstlisting}
+
+La cible \codefile{test} compile le moteur du jeu et l'IA sans Raylib. La cible \codefile{app} ajoute le module graphique et les bibliothèques système nécessaires à Raylib. Sous Windows avec MinGW-w64, le Makefile lie notamment \codefile{-lraylib -lopengl32 -lgdi32 -lwinmm}.
+
+% ==================================================================
+% CHAPITRE 4
+% ==================================================================
+\chapter{Conception et implémentation de l'intelligence artificielle}
+
+\section{Rôle de MiniMax}
+MiniMax est une méthode de recherche adversarielle qui suppose que les deux joueurs choisissent leurs actions de manière rationnelle. L'IA joue le rôle de MAX et cherche à maximiser le score. Le joueur humain joue le rôle de MIN et cherche à minimiser le score obtenu par l'IA.
+
+À un nœud MAX, la valeur retenue est le maximum des valeurs de ses successeurs. À un nœud MIN, la valeur retenue est le minimum. Les valeurs sont calculées aux feuilles, puis remontées récursivement jusqu'à la racine. L'action retenue à la racine est celle qui produit le meilleur résultat garanti pour le joueur considéré.
+
+\section{Déroulement récursif dans le programme}
+Les fonctions récursives internes sont \codefile{minimaxRecursive()} et \codefile{alphaBetaRecursive()}. Leur déroulement suit les étapes suivantes :
+\begin{enumerate}[leftmargin=1.2cm]
+  \item incrémenter le nombre de nœuds explorés ;
+  \item vérifier si la position est terminale ;
+  \item si la profondeur restante est nulle, retourner \codefile{evaluateBoard()} ;
+  \item parcourir les colonnes dans l'ordre choisi ;
+  \item ignorer les colonnes non jouables ;
+  \item appliquer le coup avec \codefile{makeMove()} ;
+  \item appeler récursivement la fonction avec une profondeur diminuée de un et le rôle opposé ;
+  \item restaurer l'état avec \codefile{undoMove()} ;
+  \item mettre à jour le score MAX ou MIN.
+\end{enumerate}
+
+Le pseudo-code simplifié de MiniMax est le suivant :
+\begin{lstlisting}[caption={Pseudo-code de MiniMax}]
+MINIMAX(state, depth, isMaximizing):
+    if state is terminal:
+        return terminalUtility(state, depth)
+
+    if depth == 0:
+        return evaluateBoard(state)
+
+    if isMaximizing:
+        best = -infinity
+        for each legal move:
+            apply move
+            value = MINIMAX(child, depth - 1, false)
+            undo move
+            best = max(best, value)
+        return best
+    else:
+        best = +infinity
+        for each legal move:
+            apply move
+            value = MINIMAX(child, depth - 1, true)
+            undo move
+            best = min(best, value)
+        return best
+\end{lstlisting}
+
+\section{Alpha-Beta Pruning}
+Alpha-Beta Pruning améliore MiniMax en évitant d'explorer des sous-arbres qui ne peuvent plus influencer la décision finale. Il conserve le même principe MAX/MIN et les mêmes évaluations. La différence porte sur la quantité de branches explorées.
+
+Deux bornes sont maintenues :
+\begin{itemize}[leftmargin=1.2cm]
+  \item $\alpha$ représente la meilleure valeur déjà garantie à MAX sur le chemin courant ;
+  \item $\beta$ représente la meilleure valeur, du point de vue de MIN, déjà garantie sur le chemin courant.
+\end{itemize}
+
+À un nœud MAX, le programme met à jour $\alpha$ avec la meilleure valeur rencontrée. À un nœud MIN, il met à jour $\beta$. Dès que $\alpha \geq \beta$, les successeurs restants du nœud courant peuvent être ignorés :
+\[
+\boxed{\alpha \geq \beta \quad \Longrightarrow \quad \text{élagage des branches restantes}}
+\]
+
+Dans le code, cette condition provoque l'incrémentation de \codefile{stats->prunedBranches}, puis l'arrêt de la boucle courante. Sous les mêmes paramètres de recherche, la même fonction d'évaluation et le même ordre de coups, l'élagage ne change pas la valeur MiniMax recherchée ; il évite seulement des calculs devenus inutiles.
+
+\begin{lstlisting}[caption={Condition d'élagage dans alphaBetaRecursive()}]
+if (alpha >= beta) {
+    stats->prunedBranches++;
+    break;
+}
+\end{lstlisting}
+
+\section{Ordre d'exploration des coups}
+Le programme propose deux ordres d'exploration :
+\begin{itemize}[leftmargin=1.2cm]
+  \item ordre séquentiel : \codefile{\{0, 1, 2, 3, 4, 5, 6\}} ;
+  \item ordre du centre vers les côtés : \codefile{\{3, 2, 4, 1, 5, 0, 6\}}.
+\end{itemize}
+
+Le centre du plateau participe à davantage d'alignements potentiels. L'explorer tôt permet souvent de trouver rapidement une bonne borne et donc de déclencher davantage de coupures Alpha-Beta. Cet ordre ne supprime aucun coup légal et ne modifie pas l'ensemble des possibilités examinées par MiniMax.
+
+\section{Fonction heuristique}
+Lorsque la profondeur maximale est atteinte sur une position non terminale, l'algorithme appelle \codefile{evaluateBoard()}. Cette fonction calcule un score du point de vue de l'IA.
+
+Le plateau contient 69 fenêtres possibles de quatre cases :
+\begin{table}[H]
+\centering
+\caption{Décomposition des fenêtres évaluées}
+\begin{tabular}{lr}
+\toprule
+Type de fenêtre & Nombre \\
+\midrule
+Horizontale & $6 \times 4 = 24$ \\
+Verticale & $3 \times 7 = 21$ \\
+Diagonale ascendante & $3 \times 4 = 12$ \\
+Diagonale descendante & $3 \times 4 = 12$ \\
+\midrule
+\textbf{Total} & \textbf{69} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Chaque fenêtre est examinée selon le nombre de jetons IA, de jetons humains et de cases vides. Une fenêtre contenant des jetons des deux joueurs ne peut pas devenir un alignement gagnant pour un seul joueur ; elle reçoit donc un score nul. Les fenêtres homogènes sont évaluées en fonction du nombre de jetons alignés et de l'accessibilité des cases vides.
+
+La prise en compte de la gravité est essentielle. Une case vide située au-dessus d'autres cases vides n'est pas nécessairement jouable immédiatement. Le programme pré-calcul la ligne disponible la plus basse de chaque colonne à l'aide de \codefile{getAvailableRow()}. Il évalue ensuite la distance entre cette position jouable et les cases vides de chaque fenêtre.
+
+\begin{table}[H]
+\centering
+\caption{Exemples de pondérations de la fonction heuristique}
+\begin{tabularx}{\textwidth}{>{\bfseries}l>{\centering\arraybackslash}p{2.3cm}>{\raggedright\arraybackslash}X}
+\toprule
+Configuration & Score & Interprétation \\
+\midrule
+3 jetons IA, case immédiatement jouable & $+120$ & Menace de victoire immédiate de l'IA. \\
+3 jetons IA, un support nécessaire & $+40$ & Alignement proche mais pas encore jouable. \\
+3 jetons IA, case éloignée & $+15$ & Alignement potentiel distant. \\
+2 jetons IA & $+6$ à $+16$ & Potentiel variable selon l'accessibilité des cases. \\
+3 jetons humains, case immédiatement jouable & $-160$ & Menace adverse prioritaire. \\
+3 jetons humains, un support nécessaire & $-50$ & Menace adverse proche. \\
+3 jetons humains, case éloignée & $-18$ & Menace adverse distante. \\
+2 jetons humains & $-6$ à $-16$ & Potentiel de développement adverse. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Les menaces humaines sont pondérées plus fortement que les alignements équivalents de l'IA afin de rendre coûteuse une position qui permettrait à l'adversaire de gagner. La fonction ajoute également un bonus de contrôle du centre : $+6$ ou $-6$ par jeton dans la colonne centrale 3, et $+3$ ou $-3$ dans les colonnes 2 et 4.
+
+Enfin, le score heuristique est borné dans l'intervalle $[-50000,50000]$. Cette borne reste inférieure en valeur absolue au score terminal de 100000. Une victoire ou une défaite détectée par la recherche conserve donc une priorité sur une simple estimation heuristique.
+
+\section{Détection des menaces immédiates}
+La détection d'une menace immédiate ne repose pas uniquement sur les poids heuristiques. Avec une profondeur d'au moins deux plies, la recherche peut simuler la réponse du joueur humain et détecter une victoire terminale si l'IA ne bloque pas une menace unique. Les tests vérifient le blocage de menaces horizontales, verticales et diagonales.
+
+Cette propriété ne signifie pas que l'IA peut neutraliser plusieurs menaces indépendantes avec un seul coup. Lorsqu'un adversaire possède une fourchette ou deux menaces simultanées, une défaite peut être inévitable. L'algorithme peut alors reconnaître cette défaite dans l'horizon exploré et choisir la ligne qui retarde le plus possible le résultat défavorable.
+
+\section{Statistiques de recherche}
+La structure \codefile{AIStats} enregistre :
+\begin{itemize}[leftmargin=1.2cm]
+  \item \codefile{nodesExplored} : nombre de nœuds visités ;
+  \item \codefile{prunedBranches} : nombre de coupures Alpha-Beta ;
+  \item \codefile{searchDepth} : profondeur de recherche utilisée ;
+  \item \codefile{bestScore} : score associé au meilleur coup ;
+  \item \codefile{bestCol} : colonne choisie ;
+  \item \codefile{elapsedTimeMs} : durée mesurée de la recherche, en millisecondes.
+\end{itemize}
+
+Ces statistiques permettent de comparer les algorithmes et sont également affichées dans l'interface.
+
+% ==================================================================
+% CHAPITRE 5
+% ==================================================================
+\chapter{Interface graphique avec Raylib}
+
+\section{Rôle de Raylib}
+Raylib est utilisée pour créer la fenêtre, dessiner les éléments graphiques, détecter les interactions à la souris et actualiser l'affichage. Elle n'intervient pas dans les règles du jeu ni dans les calculs de MiniMax. Cette séparation évite de rendre le moteur dépendant de la couche graphique.
+
+\section{Organisation des écrans}
+L'interface utilise trois états principaux :
+\begin{itemize}[leftmargin=1.2cm]
+  \item \codefile{SCREEN_MENU} : menu principal avec les actions Play, Instructions et Exit ;
+  \item \codefile{SCREEN_INSTRUCTIONS} : écran qui explique les règles ;
+  \item \codefile{SCREEN_GAME} : plateau, statut, statistiques et commandes de partie.
+\end{itemize}
+
+La fenêtre est définie à 1000 par 800 pixels, avec une fréquence cible de 60 images par seconde. Le plateau est affiché à gauche et le panneau latéral à droite. Le panneau latéral présente le joueur actif, la légende des couleurs, les statistiques de la dernière recherche, ainsi que les boutons Restart et Main Menu.
+
+\capture{ui_menu.png}{Menu principal de l'application}{Présentation de l'écran d'accueil et des commandes principales.}
+\capture{ui_instructions.png}{Écran des instructions}{Présentation des règles, des commandes et du déroulement d'une partie.}
+\capture{ui_game_initial.png}{Écran de jeu au début d'une partie}{Plateau initial et panneau latéral de l'application.}
+\capture{ui_ai_stats.png}{Panneau des statistiques de l'IA}{Statistiques de recherche affichées après le calcul du coup de l'IA.}
+\capture{ui_human_win.png}{Affichage d'une victoire humaine}{État final illustrant une victoire du joueur humain.}
+\capture{ui_ai_win.png}{Affichage d'une victoire de l'IA}{État final illustrant une victoire de l'intelligence artificielle.}
+\capture{ui_draw.png}{Affichage d'un match nul}{État final illustrant un match nul lorsque le plateau est rempli.}
+
+% ==================================================================
+% CHAPITRE 6
+% ==================================================================
+\chapter{Tests, validation et résultats expérimentaux}
+
+\section{Stratégie de validation}
+La validation est divisée en plusieurs niveaux afin de ne pas dépendre uniquement des essais manuels. Les tests unitaires examinent le moteur du jeu et l'IA séparément. Les tests d'intégration vérifient la coordination du programme principal au moyen d'une interface simulée. Enfin, les tests graphiques sont effectués sur l'application Raylib réelle et sur un harnais graphique temporaire utilisant les vrais modules de production.
+
+\section{Tests unitaires du moteur}
+Le fichier \codefile{tests/test_game.c} regroupe 15 tests couvrant notamment :
+\begin{itemize}[leftmargin=1.2cm]
+  \item l'initialisation du plateau et les coups valides ou invalides ;
+  \item la gravité et le placement dans la case la plus basse ;
+  \item les quatre directions de victoire ;
+  \item la détection du match nul et le redémarrage ;
+  \item le refus des coups après la fin de la partie ;
+  \item l'annulation de plusieurs coups en ordre inverse ;
+  \item l'annulation après une victoire et le respect strict de l'ordre LIFO.
+\end{itemize}
+
+La campagne de tests rapportée pendant le développement indique 15 tests du moteur réussis sur 15.
+
+\section{Tests unitaires de l'intelligence artificielle}
+Le fichier \codefile{tests/test_ai.c} regroupe 10 groupes de tests. Ils couvrent le choix d'une victoire immédiate, le blocage d'une menace humaine dans les quatre directions, l'évitement de coups immédiatement perdants, la validité des coups retournés, les plateaux presque complets et les positions terminales.
+
+Les tests vérifient également l'équivalence MiniMax/Alpha-Beta sur plusieurs positions et profondeurs : le score racine et la colonne sélectionnée doivent être identiques dans les configurations comparées. Le nombre de nœuds visités par Alpha-Beta doit être inférieur ou égal à celui de MiniMax. D'autres tests vérifient la préservation de l'état initial, l'évaluation tenant compte de la gravité, les fourchettes et la validation du tour de l'IA.
+
+La campagne de tests rapportée indique 10 groupes de tests IA réussis sur 10.
+
+\section{Tests d'intégration sans interface graphique}
+Les fichiers \path{tests/integration_interface_stub.c} et \path{tests/test_integration_headless.c} permettent de tester le programme principal sans ouvrir de fenêtre Raylib. Le stub fournit une séquence d'actions et conserve des instantanés des états entre les images.
+
+Les huit groupes correspondent aux tests suivants :
+\begin{enumerate}[leftmargin=1.2cm]
+  \item \codefile{testMainInitFailureExitsSafely} : échec de l'initialisation de l'interface ;
+  \item \codefile{testMainFrameBarrierAndAIExecution} : barrière d'image et exécution du coup IA ;
+  \item \codefile{testMainPendingAICancelledByRestartAndMenu} : annulation du tour IA en attente ;
+  \item \codefile{testMainAIErrorActivationAndRecovery} : gestion d'une erreur IA et récupération ;
+  \item \codefile{testFixtureINT\_D02} : blocage d'une menace humaine unique ;
+  \item \codefile{testFixtureINT\_D03} : choix d'un coup gagnant de l'IA ;
+  \item \codefile{testFixtureINT\_E01} : victoires humaines dans les quatre directions ;
+  \item \codefile{testFixtureINT\_E03} : détection d'un match nul.
+\end{enumerate}
+
+Le harnais compile séparément le vrai \codefile{main.c} en renommant son point d'entrée avec \codefile{-Dmain=connect4\_main}, remplace l'interface graphique par le stub et utilise le linker wrapper \codefile{--wrap=getBestAIMove} pour injecter des échecs contrôlés de l'IA. Le compte rendu de validation indique que les huit groupes passent en compilation standard et en compilation avec \codefile{-DNDEBUG}. Les vérifications du harnais utilisent une macro \codefile{CHECK} indépendante de la macro standard \codefile{assert}, afin de rester actives lorsque \codefile{NDEBUG} est défini.
+
+\section{Validation de l'interface graphique}
+Les essais manuels rapportés couvrent le menu principal, l'écran des instructions, les interactions de souris, l'affichage du plateau, les coups humains, les réponses de l'IA, les colonnes complètes, le redémarrage, le retour au menu et les états terminaux.
+
+Le bilan des essais graphiques comprend :
+\begin{itemize}[leftmargin=1.2cm]
+  \item 8 vérifications réussies pour le menu et l'écran des instructions ;
+  \item 17 vérifications réussies sur le plateau et le gameplay de base ;
+  \item 2 vérifications visuelles restées bloquées : capture fiable de l'état très bref \textit{AI THINKING} et interception manuelle d'un clic pendant la recherche synchrone ;
+  \item 8 états rendus dans un harnais graphique temporaire : quatre victoires humaines, une victoire de l'IA, un match nul, un état d'attente IA et un état d'erreur IA.
+\end{itemize}
+
+Les deux points bloqués ne signifient pas que les fonctions correspondantes sont absentes. La recherche prend peu de temps sur les positions testées, ce qui rend difficile la capture visuelle de l'état transitoire et l'envoi d'un clic suffisamment tôt. La coordination de l'IA est vérifiée séparément par les tests d'intégration sans interface graphique.
+
+\section{Comparaison expérimentale MiniMax et Alpha-Beta}
+Un benchmark réalisé sur une position de milieu de partie à profondeur 6 a donné les mesures suivantes :
+
+\begin{table}[H]
+\centering
+\caption{Comparaison rapportée à profondeur 6 sur une même position}
+\begin{tabular}{lrr}
+\toprule
+Configuration & Nœuds explorés & Temps (ms) \\
+\midrule
+MiniMax, ordre centre d'abord & 126\,220 & 135.021 \\
+Alpha-Beta, ordre séquentiel & 7\,786 & 8.247 \\
+Alpha-Beta, ordre centre d'abord & 4\,049 & 3.820 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Sur cette position précise, Alpha-Beta avec ordre séquentiel explore environ 93,8\% de nœuds en moins que MiniMax. Avec l'ordre centre d'abord, la réduction atteint environ 96,8\%. L'ordre centre d'abord réduit également d'environ 48\% le nombre de nœuds par rapport à l'ordre séquentiel Alpha-Beta.
+
+Ces chiffres illustrent l'effet des optimisations sur une position donnée. Ils ne constituent pas une garantie de réduction identique pour toutes les positions. Le temps d'exécution dépend de la position, de la profondeur, de l'environnement matériel et de l'ordonnancement du système. La mesure temporelle utilise l'horloge civile C11 décrite précédemment ; le nombre de nœuds constitue donc une mesure de comparaison plus stable que le temps seul.
+
+\section{Compilation et validation du livrable}
+Le compte rendu final de validation indique que les commandes \codefile{make clean}, \codefile{make test} et \codefile{make app} se terminent correctement. Les campagnes rapportées comptent 15/15 tests du moteur, 10/10 groupes de tests IA et 8/8 groupes d'intégration.
+
+Une version portable destinée à l'exécution sous Windows a également été préparée séparément du dépôt source. L'archive \codefile{ConnectFourAI_Portable.zip} contient l'exécutable, les bibliothèques dynamiques Raylib et GLFW nécessaires, un script \codefile{run.bat} et un fichier d'instructions. Une validation isolée a été rapportée depuis un répertoire temporaire avec un \codefile{PATH} ne contenant pas le dossier MSYS2 : les bibliothèques non-système étaient chargées depuis le dossier portable et l'application s'est fermée correctement.
+
+Cette archive évite au destinataire d'installer GCC, MSYS2 ou Raylib pour lancer le jeu. Elle ne remplace pas le dépôt source : elle constitue le paquet d'exécution.
+
+\section{Limites identifiées}
+Les limites suivantes doivent être distinguées des défauts fonctionnels :
+\begin{itemize}[leftmargin=1.2cm]
+  \item les scénarios terminaux préparés ne peuvent pas tous être reproduits à la souris dans une partie naturelle, car l'IA choisit elle-même ses coups ; ils ont donc été vérifiés à l'aide de positions de test contrôlées ;
+  \item certains états transitoires de l'interface sont trop courts pour être capturés de manière fiable par un essai manuel ;
+  \item l'IA utilise une recherche synchrone dans la boucle principale. La séparation sur une image améliore le retour visuel avant la recherche, mais le calcul n'est pas exécuté dans un thread séparé ;
+  \item une profondeur limitée et une fonction heuristique ne garantissent pas de trouver une stratégie gagnante dans toutes les positions ;
+  \item les benchmarks de temps sont propres à la machine et à la position mesurée.
+\end{itemize}
+
+% ==================================================================
+% CONCLUSION
+% ==================================================================
+\chapter*{Conclusion générale}
+\addcontentsline{toc}{chapter}{Conclusion générale}
+
+Le projet ConnectFourAI a permis de mettre en pratique les principales notions de recherche adversarielle étudiées dans le cours. Le problème a été modélisé sous la forme d'un arbre de jeu dans lequel l'agent artificiel joue le rôle MAX et le joueur humain le rôle MIN. L'algorithme MiniMax permet d'anticiper les réponses possibles de l'adversaire, tandis qu'Alpha-Beta Pruning réduit le nombre de branches explorées sans changer la décision théorique dans les mêmes conditions de recherche.
+
+La recherche à profondeur limitée rend le calcul exploitable pendant une partie. La fonction heuristique complète l'évaluation des positions non terminales en examinant les alignements de quatre cases, leur accessibilité selon la gravité et le contrôle des colonnes centrales. Le moteur du jeu assure de son côté la cohérence des règles, la validation des coups et la restauration exacte des états pendant les simulations.
+
+L'architecture modulaire en C11 sépare le moteur, l'IA, les fonctions utilitaires et l'interface Raylib. Les tests unitaires et d'intégration couvrent les règles, les décisions tactiques, la cohérence MiniMax/Alpha-Beta et la coordination des tours. Les essais graphiques et la préparation d'un paquet portable complètent la validation de l'application.
+
+Les résultats expérimentaux montrent que l'élagage Alpha-Beta, surtout lorsqu'il est associé à un ordre d'exploration commençant par le centre, peut réduire fortement le nombre de nœuds explorés sur une position de test. Le projet atteint ainsi son objectif principal : transformer les concepts théoriques du cours en une application fonctionnelle, testable et documentée.
+
+% ==================================================================
+% ANNEXES
+% ==================================================================
+\appendix
+\chapter{Principales structures et interfaces du programme}
+
+\section{Structure de l'état du jeu}
+\begin{lstlisting}[caption={Structure GameState, d'après include/game.h}]
+typedef struct {
+    int board[ROWS][COLS];
+    int currentPlayer;
+    int moveCount;
+    GameStatus status;
+    int lastRow;
+    int lastCol;
+} GameState;
+\end{lstlisting}
+
+\section{Configuration de l'intelligence artificielle}
+\begin{lstlisting}[caption={Structures AIConfig et AIStats, d'après include/ai.h}]
+typedef struct {
+    int maxDepth;
+    AIAlgorithm algorithm;
+    bool useMoveOrdering;
+} AIConfig;
+
+typedef struct {
+    long long nodesExplored;
+    long long prunedBranches;
+    int searchDepth;
+    int bestScore;
+    int bestCol;
+    double elapsedTimeMs;
+} AIStats;
+\end{lstlisting}
+
+\section{Fonctions principales}
+\begin{table}[H]
+\centering
+\caption{API principale du projet}
+\begin{tabularx}{\textwidth}{>{\bfseries}lX}
+\toprule
+Fonction & Rôle \\
+\midrule
+\codefile{initGame()} & Initialiser un état vide. \\
+\codefile{isValidMove()} & Contrôler la légalité d'un coup. \\
+\codefile{makeMove()} & Appliquer un coup selon la gravité. \\
+\codefile{undoMove()} & Annuler le dernier coup et restaurer l'état. \\
+\codefile{checkWin()} & Vérifier un alignement gagnant. \\
+\codefile{evaluateBoard()} & Calculer le score heuristique d'une position. \\
+\codefile{chooseBestMove()} & Comparer MiniMax et Alpha-Beta selon la configuration. \\
+\codefile{getBestAIMove()} & Entrée dédiée au tour de l'IA. \\
+\codefile{renderInterface()} & Afficher l'écran courant. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\chapter{Captures du code source}
+Les captures suivantes documentent les principaux modules du projet. Elles sont conservées dans le dossier \codefile{rapport/figures/} du dépôt, avec leurs noms d'origine.
+
+\section{Programme principal et moteur de jeu}
+\capture{code_main.png}{Boucle principale et orchestration de l'application}{Frame-start snapshot, gestion des actions et conditions d'exécution du tour de l'IA dans src/main.c.}
+\capture{code_game_1.png}{Moteur de jeu : état et validation des coups}{Définition de l'état du jeu, validation des colonnes et placement des jetons dans src/game.c.}
+\capture{code_game_2.png}{Moteur de jeu : annulation et restauration}{Fonctions makeMove() et undoMove(), sauvegarde et restauration exacte de GameState.}
+\capture{code_win_detection.png}{Détection des conditions de victoire}{Vérification des alignements horizontaux, verticaux et diagonaux dans src/game.c.}
+
+\section{Algorithmes d'intelligence artificielle}
+\capture{code_minimax.png}{Recherche MiniMax récursive}{Alternance des niveaux MAX/MIN, exploration des coups et remontée des scores.}
+\capture{code_alpha_beta.png}{Optimisation Alpha-Beta Pruning}{Mise à jour de alpha et beta et arrêt d'une branche lorsque alpha >= beta.}
+\capture{code_heuristic_1.png}{Évaluation heuristique : fenêtres de quatre cases}{Analyse des alignements potentiels et attribution des scores aux fenêtres.}
+\capture{code_heuristic_2.png}{Évaluation heuristique : gravité et accessibilité}{Prise en compte des cases accessibles, des supports nécessaires et du contrôle du centre.}
+
+\section{Interface graphique et modules transversaux}
+\capture{code_interface_1.png}{Interface graphique : structure et rendu}{Organisation des écrans et fonctions de rendu Raylib dans src/interface.c.}
+\capture{code_interface_2.png}{Interface graphique : gestion des interactions}{Traitement des clics, navigation et production des actions de l'interface.}
+\capture{code_utils.png}{Fonctions utilitaires}{Mesure du temps et fonctions utilitaires partagées dans src/utils.c.}
+\capture{code_headers_1.png}{En-têtes : moteur de jeu et interface}{Structures et prototypes publics déclarés dans les headers du moteur et de l'interface.}
+\capture{code_headers_2.png}{En-têtes : configuration et statistiques de l'IA}{Déclarations AIConfig, AIStats et interfaces publiques du module IA.}
+\capture{code_makefile.png}{Compilation et organisation des tests}{Targets app, test et clean, ainsi que les options de compilation du Makefile.}
+\capture{code_tests.png}{Tests unitaires et tests d'intégration}{Cas représentatifs des tests du moteur, de l'IA et de l'intégration headless.}
+
+\chapter{Scénarios de validation}
+Les scénarios contrôlés comprennent notamment :
+\begin{itemize}[leftmargin=1.2cm]
+  \item une position où l'IA doit bloquer une menace humaine unique en colonne 3 ;
+  \item une position où l'IA dispose d'un coup gagnant immédiat en colonne 4 ;
+  \item quatre positions de victoire humaine : horizontale, verticale, diagonale ascendante et diagonale descendante ;
+  \item une position de 41 coups où le dernier coup légal conduit à un match nul ;
+  \item des essais de redémarrage, de retour au menu et de récupération après erreur de l'IA.
+\end{itemize}
+
+\chapter{Références}
+\begin{thebibliography}{9}
+\bibitem{coursSRP}
+Support de cours, \textit{Chapitre 3 : Résolution des problèmes}, module de résolution des problèmes. Sections consacrées aux stratégies de recherche, aux jeux, à l'arbre de jeu et à l'algorithme MiniMax, notamment les pages 7 et 28--36.
+
+\bibitem{repo}
+Projet ConnectFourAI, dépôt GitHub : \url{https://github.com/Amuuuuuuuu/Connect-Four}. Les principaux fichiers consultés sont \path{src/game.c}, \path{src/ai.c}, \path{src/interface.c} et \path{src/main.c}, ainsi que les fichiers d'en-tête, les tests et le \codefile{Makefile}. Consulté le 18 décembre 2026.
+
+\bibitem{raylib}
+Raylib, bibliothèque C pour la programmation graphique : \url{https://www.raylib.com/}.
+
+\bibitem{c11}
+ISO/IEC 9899:2011, \textit{Programming Languages -- C}.
+\end{thebibliography}
+
+\end{document}
